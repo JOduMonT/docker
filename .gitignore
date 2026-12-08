@@ -8,6 +8,7 @@
 # Local service database, config, and download folders
 **/config/
 **/data/
+*.dump
 valkey-data/
 kali-desktop/opt/
 

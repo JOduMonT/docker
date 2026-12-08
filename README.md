@@ -15,6 +15,7 @@ This repository contains a highly optimized, production-grade, and resilient mul
 7.  **[Browser](https://github.com/coollabsio/openclaw)**: (Optional) Shared Chrome/CDP sidecar — a real browser on tap for scraping and automation, with a web desktop UI. Migrated here 2026-09-07 from its own repo.
 8.  **[MetaMCP](https://github.com/metatool-ai/metamcp)**: (Optional) MCP gateway with a bundled hardened Postgres 18. Migrated here 2026-09-07 from its own repo.
 9.  **[Kali Desktop](https://docs.linuxserver.io/images/docker-kali-linux/)**: (Optional) Full Kali Linux desktop streamed to the browser via Selkies, with AMD/Vulkan GPU acceleration for a Radeon 780M iGPU and the host's `/home/jond` mounted in.
+10. **[Activepieces](activepieces/README.md)**: (Optional) Automation platform with a webhook-only public gateway and a firewalled flow worker.
 
 > **Production note:** production self-hosting runs on [Cloudron](https://cloudron.io) (automatic maintenance, updates and backups). This repo is the **local Docker + Docker Compose** side. The former Coolify fleet is retired; the hard-won operational lessons from it are preserved in [`docs/HARD-WON-GOTCHAS.md`](docs/HARD-WON-GOTCHAS.md).
 
@@ -108,6 +109,8 @@ docker compose ps
 | **Browser** (web UI) | `3000` | `3000` | `BROWSER_UI_PORT` |
 | **Browser** (CDP) | `9223` | `9223` | `BROWSER_CDP_PORT` |
 | **MetaMCP** | `12008` | `12008` | `METAMCP_PORT` |
+| **Activepieces** (UI) | `8095` | `8080` | `ACTIVEPIECES_PORT` |
+| **Activepieces** (webhook gateway) | `8097` | `8080` | `ACTIVEPIECES_GATEWAY_PORT` |
 | **Daily Stars Explorer** | `8080` | `8080` | `DAILY_STARS_PORT` |
 | **Kali Desktop** (HTTP) | `3010` | `3000` | `KALI_DESKTOP_HTTP_PORT` |
 | **Kali Desktop** (HTTPS) | `3011` | `3001` | `KALI_DESKTOP_HTTPS_PORT` |
