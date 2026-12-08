@@ -10,9 +10,21 @@
 
 name: supabase
 
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
 
   studio:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1024M
+    logging: *logging
     container_name: supabase-studio
     image: supabase/studio:2026.11.02-sha-a05e7ec
     restart: unless-stopped
@@ -68,6 +80,12 @@ services:
   # Envoy is the default API gateway
   # See: https://github.com/orgs/supabase/discussions/48048
   api-gw:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    logging: *logging
     container_name: supabase-envoy
     image: envoyproxy/envoy:v1.39.6
     restart: unless-stopped
@@ -107,6 +125,12 @@ services:
     entrypoint: ["/bin/sh", "/docker-entrypoint.sh"]
 
   auth:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    logging: *logging
     container_name: supabase-auth
     image: supabase/gotrue:v2.197.0
     restart: unless-stopped
@@ -247,6 +271,12 @@ services:
       # GOTRUE_HOOK_SEND_EMAIL_SECRETS: "v1,whsec_VGhpcyBpcyBhbiBleGFtcGxlIG9mIGEgc2hvcnRlciBCYXNlNjQgc3RyaW5n"
 
   rest:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 256M
+    logging: *logging
     container_name: supabase-rest
     image: postgrest/postgrest:v14.18
     restart: unless-stopped
@@ -282,6 +312,12 @@ services:
       ]
 
   realtime:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging: *logging
     # This container name looks inconsistent but is correct because realtime constructs tenant id by parsing the subdomain
     container_name: realtime-dev.supabase-realtime
     image: supabase/realtime:v2.148.3
@@ -329,6 +365,12 @@ services:
 
   # To use S3 backed storage: docker compose -f docker-compose.yml -f docker-compose.s3.yml up
   storage:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging: *logging
     container_name: supabase-storage
     image: supabase/storage-api:v1.89.12
     restart: unless-stopped
@@ -392,6 +434,12 @@ services:
       - ./volumes/storage:/var/lib/storage:z
 
   imgproxy:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging: *logging
     container_name: supabase-imgproxy
     image: darthsim/imgproxy:v4.0.21
     restart: unless-stopped
@@ -415,6 +463,12 @@ services:
       IMGPROXY_MAX_SRC_RESOLUTION: 16.8
 
   meta:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512M
+    logging: *logging
     container_name: supabase-meta
     image: supabase/postgres-meta:v0.100.0
     restart: unless-stopped
@@ -432,9 +486,14 @@ services:
       CRYPTO_KEY: ${PG_META_CRYPTO_KEY}
 
   functions:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: ${FUNCTIONS_MEMORY_LIMIT:-2g}
+    logging: *logging
     container_name: supabase-edge-functions
     image: supabase/edge-runtime:v1.77.9
-    mem_limit: ${FUNCTIONS_MEMORY_LIMIT:-2g}
     restart: unless-stopped
     volumes:
       - ./volumes/functions:/home/deno/functions:z
@@ -476,6 +535,12 @@ services:
 
   # Comment out everything below this point if you are using an external Postgres database
   db:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 2048M
+    logging: *logging
     container_name: supabase-db
     # To upgrade an existing Postgres 15 database in place, see utils/upgrade-pg17.sh.
     image: supabase/postgres:17.6.1.136
@@ -531,6 +596,12 @@ services:
 
   # Update the DATABASE_URL if you are using an external Postgres database
   supavisor:
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging: *logging
     container_name: supabase-pooler
     image: supabase/supavisor:2.9.13
     restart: unless-stopped
