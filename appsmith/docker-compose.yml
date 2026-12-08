@@ -1,8 +1,20 @@
 # Appsmith CE - internal ops panel on top of local Supabase Postgres.
 # No Alpine/DHI variant exists for Appsmith; CE is the free open-source edition.
 # Secrets live in ./.env.local (gitignored). Data in ./stacks (gitignored).
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   appsmith:
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 4096M
+    logging: *logging
     image: appsmith/appsmith-ce:latest
     container_name: appsmith
     ports:

@@ -1,0 +1,9 @@
+# Reviewed false positives, pinned to one commit so new findings are still reported.
+# Supabase's public demo values, a standard WebSocket test nonce and a comment.
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/.env.example:generic-api-key:63
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/.env.example:generic-api-key:89
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/.env.example:jwt:35
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/.env.example:jwt:36
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/tests/test-s3-backend.sh:generic-api-key:17
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/tests/test-auth-keys.sh:generic-api-key:319
+614d8ce3ad957a21b8cecb069c52fe60d26cafd0:supabase/tests/test-auth-keys.sh:generic-api-key:330
