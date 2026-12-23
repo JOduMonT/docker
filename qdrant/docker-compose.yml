@@ -1,0 +1,57 @@
+# Qdrant vector database for AI Novel Studio.
+# Dashboard: http://127.0.0.1:6333/dashboard
+# Password (API key) required: set QDRANT_API_KEY in qdrant/.env (see ../.env.example).
+# Reachable from this PC only, with cross-site browser access (CORS) off.
+# AI Novel Studio: Knowledge base > Retrieval Settings > URL http://127.0.0.1:6333 plus the key.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.21.0-unprivileged
+    container_name: qdrant
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${QDRANT_PORT:-6333}:6333"
+    volumes:
+      # Named volume on purpose: Qdrant does not support Windows bind mounts.
+      - qdrant-data:/qdrant/storage
+    env_file:
+      - path: ../.env
+        required: false
+      - path: ../.env.local
+        required: false
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    environment:
+      # ":?" stops the start when the key is missing, so Qdrant never runs unprotected.
+      - QDRANT__SERVICE__API_KEY=${QDRANT_API_KEY:?Set a private Qdrant key in qdrant/.env}
+      - QDRANT__SERVICE__ENABLE_CORS=false
+      - QDRANT__TELEMETRY_DISABLED=true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # The image has no curl or wget.
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf "GET /readyz HTTP/1.0\r\n\r\n" >&3 && grep -q " 200 " <&3'
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  qdrant-data:

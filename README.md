@@ -16,6 +16,7 @@ This repository contains a highly optimized, production-grade, and resilient mul
 8.  **[MetaMCP](https://github.com/metatool-ai/metamcp)**: (Optional) MCP gateway with a bundled hardened Postgres 18. Migrated here 2026-09-07 from its own repo.
 9.  **[Kali Desktop](https://docs.linuxserver.io/images/docker-kali-linux/)**: (Optional) Full Kali Linux desktop streamed to the browser via Selkies, with AMD/Vulkan GPU acceleration for a Radeon 780M iGPU and the host's `/home/jond` mounted in.
 10. **[Activepieces](activepieces/README.md)**: (Optional) Automation platform with a webhook-only public gateway and a firewalled flow worker.
+11. **[Qdrant](https://qdrant.tech/)**: (Optional) Local, password-protected vector database for AI Novel Studio. Set `QDRANT_API_KEY` in `qdrant/.env`, then run `docker compose up -d --wait` from `qdrant/`.
 
 > **Production note:** production self-hosting runs on [Cloudron](https://cloudron.io) (automatic maintenance, updates and backups). This repo is the **local Docker + Docker Compose** side. The former Coolify fleet is retired; the hard-won operational lessons from it are preserved in [`docs/HARD-WON-GOTCHAS.md`](docs/HARD-WON-GOTCHAS.md).
 
