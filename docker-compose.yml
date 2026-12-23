@@ -14,3 +14,4 @@ include:
 #  - path: ./keystatic/docker-compose.yml
 #  - path: ./activepieces/docker-compose.yml   # run activepieces/setup.ps1 first
 #  - path: ./freeinklewriter/docker-compose.yml   # set freeinklewriter/.env first
+#  - path: ./qdrant/docker-compose.yml   # vector database for AI Novel Studio
