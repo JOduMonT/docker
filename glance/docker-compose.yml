@@ -1,5 +1,17 @@
+x-logging: &logging
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   glance:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+    logging: *logging
     container_name: glance
     image: glanceapp/glance
     restart: unless-stopped
@@ -11,4 +23,12 @@ services:
       # - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
       - 8080:8080
-    env_file: .env
+    env_file:
+      - path: ../.env
+        required: false
+      - path: ../.env.local
+        required: false
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
