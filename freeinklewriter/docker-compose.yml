@@ -1,0 +1,85 @@
+# https://github.com/inklewriter/freeinklewriter
+# From this folder, put the two generated values described in ../.env.example
+# in .env, then run docker compose up -d --wait. Open http://127.0.0.1:3033.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  freeinklewriter:
+    image: albancrommer/inklewriter:1.0.3
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: ../.env
+        required: false
+      - path: ../.env.local
+        required: false
+      - path: .env
+        required: false
+      - path: .env.local
+        required: false
+    environment:
+      RAILS_ENV: production
+      SECRET_KEY_BASE: ${FREEINKLEWRITER_SECRET_KEY_BASE:?Set a private Rails key}
+      ACTION_MAILER_HOST: 127.0.0.1:${FREEINKLEWRITER_PORT:-3033}
+      POSTGRES_HOST: freeinklewriter-db
+      POSTGRES_USER: inklewriter
+      POSTGRES_PASSWORD: ${FREEINKLEWRITER_DB_PASSWORD:?Set a private database password}
+    ports:
+      - "127.0.0.1:${FREEINKLEWRITER_PORT:-3033}:3000"
+    networks: [freeinklewriter]
+    depends_on:
+      freeinklewriter-db:
+        condition: service_healthy
+    volumes:
+      - freeinklewriter_storage:/usr/src/app/storage
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3000/health.json | grep -q '\"database_connected\":true'"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        limits:
+          memory: 1024M
+          cpus: '2.0'
+    logging: *logging
+
+  freeinklewriter-db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: inklewriter_prod
+      POSTGRES_USER: inklewriter
+      POSTGRES_PASSWORD: ${FREEINKLEWRITER_DB_PASSWORD:?Set a private database password}
+    networks: [freeinklewriter]
+    volumes:
+      - freeinklewriter_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "inklewriter", "-d", "inklewriter_prod"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER, DAC_OVERRIDE, SETUID, SETGID]
+    security_opt: [no-new-privileges:true]
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '1.0'
+    logging: *logging
+
+networks:
+  freeinklewriter:
+
+volumes:
+  freeinklewriter_postgres:
+  freeinklewriter_storage:
